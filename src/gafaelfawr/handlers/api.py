@@ -29,6 +29,7 @@ from safir.slack.webhook import SlackRouteErrorHandler
 from ..constants import (
     ACTOR_REGEX,
     CURSOR_REGEX,
+    PAGINATION_LIMIT_MAX,
     SCOPE_REGEX,
     USERNAME_PREFIX_REGEX,
     USERNAME_REGEX,
@@ -756,6 +757,7 @@ async def get_admin_token_change_history(
             description="Maximum number of entries to return",
             examples=[500],
             ge=1,
+            le=PAGINATION_LIMIT_MAX,
         ),
     ] = None,
     since: Annotated[
@@ -842,7 +844,7 @@ async def get_admin_token_change_history(
         token_type=token_type,
         ip_or_cidr=ip_address,
     )
-    if limit:
+    if limit or cursor:
         response.headers["Link"] = results.link_header(context.request.url)
         response.headers["X-Total-Count"] = str(results.count)
     return [r.model_dump_reduced() for r in results.entries]
@@ -1122,9 +1124,10 @@ async def get_token_info(
         " to one username read every token and may be slow. Usernames are"
         " sorted by code point, and tokens that are equal in the sort field"
         " are sorted by creation time and then by token key, so the order"
-        " is always the same. If a limit was specified, links to paginated"
-        " results may be found in the Link header of the reply and the"
-        " total number of matching tokens in the X-Total-Count header."
+        " is always the same. If a limit or cursor was specified, links to"
+        " paginated results may be found in the Link header of the reply"
+        " and the total number of matching tokens in the X-Total-Count"
+        " header."
     ),
     response_model_exclude_none=True,
     responses={
@@ -1237,6 +1240,7 @@ async def get_admin_tokens(
             ),
             examples=[100],
             ge=1,
+            le=PAGINATION_LIMIT_MAX,
         ),
     ] = None,
     auth_data: Annotated[TokenData, Depends(authenticate_admin_read)],
@@ -1256,7 +1260,7 @@ async def get_admin_tokens(
         token_type=token_type,
         scopes=set(scope) if scope else None,
     )
-    if limit:
+    if limit or cursor:
         response.headers["Link"] = results.link_header(context.request.url)
         response.headers["X-Total-Count"] = str(results.count)
     return results.entries
@@ -1367,6 +1371,7 @@ async def get_user_token_change_history(
             description="Maximum number of entries to return",
             examples=[500],
             ge=1,
+            le=PAGINATION_LIMIT_MAX,
         ),
     ] = None,
     since: Annotated[
@@ -1430,7 +1435,7 @@ async def get_user_token_change_history(
         token_type=token_type,
         ip_or_cidr=ip_address,
     )
-    if limit:
+    if limit or cursor:
         response.headers["Link"] = results.link_header(context.request.url)
         response.headers["X-Total-Count"] = str(results.count)
     return [r.model_dump_reduced() for r in results.entries]

@@ -14,6 +14,7 @@ from safir.testing.slack import MockSlackWebhook
 from sqlalchemy import update
 
 from gafaelfawr.config import Config
+from gafaelfawr.constants import PAGINATION_LIMIT_MAX
 from gafaelfawr.factory import Factory
 from gafaelfawr.models.token import Token, TokenData
 from gafaelfawr.schema import Token as SQLToken
@@ -413,6 +414,27 @@ async def test_pagination(
     assert not link_data.next_url
     assert not link_data.prev_url
 
+    # A cursor without a limit returns every token from the cursor on. The
+    # reply still has the pagination headers, since it is not the whole
+    # listing, with a link to the previous page but none to a next page.
+    expected = sort_tokens(tokens)
+    r = await client.get(URL, params={"limit": 3}, headers=headers)
+    assert r.status_code == 200
+    link_data = PaginationLinkData.from_header(r.headers["Link"])
+    assert link_data.next_url
+    cursor = parse_qs(urlparse(link_data.next_url).query)["cursor"][0]
+    r = await client.get(URL, params={"cursor": cursor}, headers=headers)
+    assert r.status_code == 200
+    assert r.json() == expected[3:]
+    assert r.headers["X-Total-Count"] == str(len(tokens))
+    link_data = PaginationLinkData.from_header(r.headers["Link"])
+    assert not link_data.next_url
+    assert link_data.prev_url
+    r = await client.get(link_data.prev_url, headers=headers)
+    assert r.status_code == 200
+    assert r.json() == expected[:3]
+    assert r.headers["X-Total-Count"] == str(len(tokens))
+
 
 @pytest.mark.asyncio
 async def test_invalid(
@@ -528,6 +550,16 @@ async def test_invalid(
         URL,
         params={"sort": "username", "cursor": f"d1614985055_bot-mobu_{key}"},
         headers=headers,
+    )
+    assert r.status_code == 200
+
+    # The limit must be positive and must fit, with room for the one extra
+    # row requested from the database, in a database integer.
+    for limit in (0, -1, PAGINATION_LIMIT_MAX + 1, 2**63 - 1):
+        r = await client.get(URL, params={"limit": limit}, headers=headers)
+        assert r.status_code == 422
+    r = await client.get(
+        URL, params={"limit": PAGINATION_LIMIT_MAX}, headers=headers
     )
     assert r.status_code == 200
 

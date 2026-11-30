@@ -5,7 +5,7 @@ from collections.abc import Callable, Sequence
 from datetime import UTC, datetime, timedelta
 from ipaddress import ip_address, ip_network
 from typing import Any
-from urllib.parse import urlencode
+from urllib.parse import parse_qs, urlencode, urlparse
 
 import pytest
 from httpx import AsyncClient
@@ -15,6 +15,7 @@ from safir.testing.data import Data
 from safir.testing.slack import MockSlackWebhook
 from sqlalchemy import select
 
+from gafaelfawr.constants import PAGINATION_LIMIT_MAX
 from gafaelfawr.factory import Factory
 from gafaelfawr.models.enums import TokenType
 from gafaelfawr.models.history import (
@@ -279,6 +280,31 @@ async def check_pagination(
         backwards_data = r.json() + backwards_data
         link_data = PaginationLinkData.from_header(r.headers["Link"])
     assert all_data == backwards_data
+
+    # A cursor without a limit returns every entry from the cursor on. The
+    # reply still has the pagination headers, since it is not the whole
+    # history, with a link to the previous page but none to a next page.
+    r = await client.get(first_url)
+    assert r.status_code == 200
+    link_data = PaginationLinkData.from_header(r.headers["Link"])
+    assert link_data.next_url
+    cursor = parse_qs(urlparse(link_data.next_url).query)["cursor"][0]
+    r = await client.get(first_url.split("?")[0], params={"cursor": cursor})
+    assert r.status_code == 200
+    assert r.json() == all_data[5:]
+    assert r.headers["X-Total-Count"] == str(len(history))
+    link_data = PaginationLinkData.from_header(r.headers["Link"])
+    assert not link_data.next_url
+    assert link_data.prev_url
+
+    # The limit must be positive and must fit, with room for the one extra
+    # row requested from the database, in a database integer.
+    url = first_url.split("?")[0]
+    for limit in (0, -1, PAGINATION_LIMIT_MAX + 1, 2**63 - 1):
+        r = await client.get(url, params={"limit": limit})
+        assert r.status_code == 422
+    r = await client.get(url, params={"limit": PAGINATION_LIMIT_MAX})
+    assert r.status_code == 200
 
 
 @pytest.mark.asyncio

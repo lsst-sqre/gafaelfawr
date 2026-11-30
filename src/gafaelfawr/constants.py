@@ -38,6 +38,7 @@ __all__ = [
     "OAUTH_ID_TOKEN_TYPE",
     "OAUTH_TOKEN_EXCHANGE_GRANT_TYPE",
     "OIDC_AUTHORIZATION_LIFETIME",
+    "PAGINATION_LIMIT_MAX",
     "REDIS_BACKOFF_MAX",
     "REDIS_BACKOFF_START",
     "REDIS_EPHEMERAL_POOL_SIZE",
@@ -214,6 +215,14 @@ OAUTH_TOKEN_EXCHANGE_GRANT_TYPE = (
 
 OIDC_AUTHORIZATION_LIFETIME = 60 * 60
 """How long (in seconds) an authorization code is good for."""
+
+PAGINATION_LIMIT_MAX = 2**31 - 1
+"""Maximum value of the ``limit`` parameter of a paginated route.
+
+This is not a practical limit on the size of a page. It only ensures that the
+limit, and the one more row than the limit that is requested from the database
+to detect whether there is a next page, fit in a PostgreSQL integer.
+"""
 
 REDIS_BACKOFF_START = 0.2
 """How long (in seconds) to initially wait after a Redis failure.
