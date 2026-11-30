@@ -1133,7 +1133,8 @@ async def get_token_info(
             "description": (
                 "Both username and username_prefix were given"
                 " (`conflicting_filters`), or the cursor is not a cursor"
-                " for the requested sort field (`invalid_cursor`)"
+                " for the requested sort field and sort order"
+                " (`invalid_cursor`)"
             ),
             "model": ErrorModel,
         },
@@ -1221,9 +1222,9 @@ async def get_admin_tokens(
             description=(
                 "Pagination cursor, taken from the Link header of a"
                 " previous reply. A cursor is only valid for the sort field"
-                " of the listing that returned it."
+                " and sort order of the listing that returned it."
             ),
-            examples=["1614985055_dDQg_NTNS51GxeEteqnkag"],
+            examples=["d1614985055_dDQg_NTNS51GxeEteqnkag"],
         ),
     ] = None,
     limit: Annotated[
