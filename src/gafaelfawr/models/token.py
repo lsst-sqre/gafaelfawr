@@ -40,6 +40,14 @@ __all__ = [
 _CURSOR_KEY_PATTERN = "[A-Za-z0-9_-]{22}"
 """Pattern matching a token key in a serialized cursor."""
 
+_CURSOR_PREFIX_PATTERN = "(?P<previous>p?)(?P<direction>[ad])"
+"""Pattern matching the prefix of a serialized cursor.
+
+The prefix is an optional ``p``, which marks a cursor for the previous page,
+followed by the direction of the listing the cursor is for, either ``a`` for
+ascending or ``d`` for descending.
+"""
+
 _CURSOR_TIME_PATTERN = r"[0-9]+(?:\.[0-9]+)?"
 """Pattern matching a creation time in a serialized cursor."""
 
@@ -578,6 +586,13 @@ class TokenCursor(PaginationCursor[TokenInfo], metaclass=ABCMeta):
     that the order is total, and the serialized form of the cursor. A
     listing in descending order reverses every column of the sort key, so
     the position of a cursor can always be applied as one row comparison.
+
+    Every serialized cursor starts with the same prefix: an optional ``p``
+    for a cursor for the previous page, and then the direction of the
+    listing, ``a`` for ascending or ``d`` for descending. The direction is
+    part of the cursor so that a cursor from a listing in one direction is
+    rejected by a listing in the other direction, where it would otherwise
+    parse and select the wrong tokens.
     """
 
     created: datetime
@@ -628,6 +643,26 @@ class TokenCursor(PaginationCursor[TokenInfo], metaclass=ABCMeta):
     def _position(self) -> tuple[Any, ...]:
         """Return the value of the sort key at the cursor position."""
 
+    @classmethod
+    def _check_direction(cls, direction: str) -> None:
+        """Check the direction from the prefix of a serialized cursor.
+
+        Parameters
+        ----------
+        direction
+            Direction from the cursor, either ``a`` or ``d``.
+
+        Raises
+        ------
+        safir.database.InvalidCursorError
+            Raised if the cursor is for a listing sorted in the other
+            direction.
+        """
+        if (direction == "d") != cls.descending:
+            order = "descending" if cls.descending else "ascending"
+            msg = f"Not a cursor for tokens sorted in {order} order"
+            raise InvalidCursorError(msg)
+
     @staticmethod
     def _parse_created(created: str) -> datetime:
         """Parse the creation time from a serialized cursor.
@@ -667,18 +702,31 @@ class TokenCursor(PaginationCursor[TokenInfo], metaclass=ABCMeta):
         else:
             return str(timestamp)
 
+    def _serialize_prefix(self) -> str:
+        """Serialize the prefix of the string form of the cursor.
+
+        Returns
+        -------
+        str
+            ``p`` if this is a cursor for the previous page, followed by the
+            direction of the listing.
+        """
+        previous = "p" if self.previous else ""
+        direction = "d" if self.descending else "a"
+        return previous + direction
+
 
 @dataclass
 class TokenCreatedCursor(TokenCursor):
     """Cursor for tokens sorted by creation time, oldest first.
 
-    The serialized form is the creation time in seconds since epoch and the
-    token key, separated by an underscore, with a ``p`` prefix for a cursor
-    for the previous page.
+    The serialized form is the prefix described in `TokenCursor`, with a
+    direction of ``a``, followed by the creation time in seconds since epoch
+    and the token key, separated by an underscore.
     """
 
     _REGEX: ClassVar[re.Pattern[str]] = re.compile(
-        f"(?P<previous>p?)(?P<created>{_CURSOR_TIME_PATTERN})"
+        f"{_CURSOR_PREFIX_PATTERN}(?P<created>{_CURSOR_TIME_PATTERN})"
         f"_(?P<key>{_CURSOR_KEY_PATTERN})"
     )
 
@@ -694,6 +742,7 @@ class TokenCreatedCursor(TokenCursor):
         if not match:
             msg = "Not a cursor for tokens sorted by creation time"
             raise InvalidCursorError(msg)
+        cls._check_direction(match["direction"])
         return cls(
             created=cls._parse_created(match["created"]),
             key=match["key"],
@@ -702,8 +751,8 @@ class TokenCreatedCursor(TokenCursor):
 
     @override
     def __str__(self) -> str:
-        previous = "p" if self.previous else ""
-        return f"{previous}{self._serialize_created()}_{self.key}"
+        prefix = self._serialize_prefix()
+        return f"{prefix}{self._serialize_created()}_{self.key}"
 
     @override
     @classmethod
@@ -717,7 +766,11 @@ class TokenCreatedCursor(TokenCursor):
 
 @dataclass
 class TokenCreatedDescendingCursor(TokenCreatedCursor):
-    """Cursor for tokens sorted by creation time, newest first."""
+    """Cursor for tokens sorted by creation time, newest first.
+
+    The serialized form is the same as for `TokenCreatedCursor` except that
+    the direction is ``d``.
+    """
 
     descending: ClassVar[bool] = True
 
@@ -730,21 +783,22 @@ class TokenUsernameCursor(TokenCursor):
     Usernames are compared in the C collation, which is to say by code
     point, so that the order does not depend on the locale of the database.
 
-    The serialized form is the creation time in seconds since epoch, the
-    username, and the token key, separated by underscores, with a ``p``
-    prefix for a cursor for the previous page. The token key may itself
-    contain underscores, but it is always the last 22 characters and
-    usernames cannot contain an underscore, so the username is everything
-    between the creation time and the key. The creation time comes first,
-    although it is not the most significant part of the sort key, so that a
-    username starting with ``p`` cannot be mistaken for that prefix.
+    The serialized form is the prefix described in `TokenCursor`, with a
+    direction of ``a``, followed by the creation time in seconds since
+    epoch, the username, and the token key, separated by underscores. The
+    token key may itself contain underscores, but it is always the last 22
+    characters and usernames cannot contain an underscore, so the username
+    is everything between the creation time and the key. The creation time
+    comes first, although it is not the most significant part of the sort
+    key, so that the start of a username, which may be ``p``, ``a``, or
+    ``d``, cannot be mistaken for part of the prefix.
     """
 
     username: str
     """Username of the token at the cursor position."""
 
     _REGEX: ClassVar[re.Pattern[str]] = re.compile(
-        f"(?P<previous>p?)(?P<created>{_CURSOR_TIME_PATTERN})"
+        f"{_CURSOR_PREFIX_PATTERN}(?P<created>{_CURSOR_TIME_PATTERN})"
         f"_(?P<username>{_CURSOR_USERNAME_PATTERN})"
         f"_(?P<key>{_CURSOR_KEY_PATTERN})"
     )
@@ -766,6 +820,7 @@ class TokenUsernameCursor(TokenCursor):
         if not match:
             msg = "Not a cursor for tokens sorted by username"
             raise InvalidCursorError(msg)
+        cls._check_direction(match["direction"])
         return cls(
             username=match["username"],
             created=cls._parse_created(match["created"]),
@@ -775,9 +830,9 @@ class TokenUsernameCursor(TokenCursor):
 
     @override
     def __str__(self) -> str:
-        previous = "p" if self.previous else ""
+        prefix = self._serialize_prefix()
         created = self._serialize_created()
-        return f"{previous}{created}_{self.username}_{self.key}"
+        return f"{prefix}{created}_{self.username}_{self.key}"
 
     @override
     @classmethod
@@ -798,6 +853,8 @@ class TokenUsernameDescendingCursor(TokenUsernameCursor):
     """Cursor for tokens sorted by username, in descending order.
 
     Tokens for the same username are sorted by creation time, newest first.
+    The serialized form is the same as for `TokenUsernameCursor` except that
+    the direction is ``d``.
     """
 
     descending: ClassVar[bool] = True

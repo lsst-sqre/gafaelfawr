@@ -441,46 +441,82 @@ async def test_invalid(
         )
         assert r.status_code == 422
 
-    # Get a cursor for each sort field.
+    # Get a cursor for each sort field and sort order.
     cursors = {}
     for sort in ("created", "username"):
-        r = await client.get(
-            URL, params={"sort": sort, "limit": 3}, headers=headers
-        )
-        assert r.status_code == 200
-        link_data = PaginationLinkData.from_header(r.headers["Link"])
-        assert link_data.next_url
-        query = parse_qs(urlparse(link_data.next_url).query)
-        cursors[sort] = query["cursor"][0]
+        for order in ("asc", "desc"):
+            r = await client.get(
+                URL,
+                params={"sort": sort, "order": order, "limit": 3},
+                headers=headers,
+            )
+            assert r.status_code == 200
+            link_data = PaginationLinkData.from_header(r.headers["Link"])
+            assert link_data.next_url
+            query = parse_qs(urlparse(link_data.next_url).query)
+            cursors[sort, order] = query["cursor"][0]
 
     # A cursor is only valid for the sort field of the listing that
     # returned it, whether as a next or a previous cursor.
     for sort, other in (("created", "username"), ("username", "created")):
-        for cursor in (cursors[other], "p" + cursors[other]):
-            r = await client.get(
-                URL,
-                params={"sort": sort, "limit": 3, "cursor": cursor},
-                headers=headers,
-            )
-            assert r.status_code == 422
-            assert r.json()["detail"][0]["type"] == "invalid_cursor"
-            assert r.json()["detail"][0]["loc"] == ["query", "cursor"]
+        for order in ("asc", "desc"):
+            cursor = cursors[other, order]
+            for bad_cursor in (cursor, "p" + cursor):
+                r = await client.get(
+                    URL,
+                    params={
+                        "sort": sort,
+                        "order": order,
+                        "limit": 3,
+                        "cursor": bad_cursor,
+                    },
+                    headers=headers,
+                )
+                assert r.status_code == 422
+                assert r.json()["detail"][0]["type"] == "invalid_cursor"
+                assert r.json()["detail"][0]["loc"] == ["query", "cursor"]
 
-    # Malformed cursors are rejected.
-    for cursor in ("foo", "1614985055_4234", "nan_" + "a" * 22):
+    # A cursor is likewise only valid for the sort order of the listing
+    # that returned it.
+    for sort in ("created", "username"):
+        for order, other in (("asc", "desc"), ("desc", "asc")):
+            cursor = cursors[sort, other]
+            for bad_cursor in (cursor, "p" + cursor):
+                r = await client.get(
+                    URL,
+                    params={
+                        "sort": sort,
+                        "order": order,
+                        "limit": 3,
+                        "cursor": bad_cursor,
+                    },
+                    headers=headers,
+                )
+                assert r.status_code == 422
+                assert r.json()["detail"][0]["type"] == "invalid_cursor"
+                assert r.json()["detail"][0]["loc"] == ["query", "cursor"]
+
+    # Malformed cursors are rejected, including one with no sort order.
+    key = "a" * 22
+    for cursor in (
+        "foo",
+        "d1614985055_4234",
+        f"dnan_{key}",
+        f"1614985055_{key}",
+        f"x1614985055_{key}",
+    ):
         r = await client.get(URL, params={"cursor": cursor}, headers=headers)
         assert r.status_code == 422
         assert r.json()["detail"][0]["type"] == "invalid_cursor"
 
     # The username in a cursor must be a valid username. In particular, a
     # NUL byte must be rejected rather than passed to the database.
-    key = "a" * 22
     for username in ("\x00", "bot-\x00", "Bot-Mobu", "bot mobu", "bot-mobu\n"):
         r = await client.get(
             URL,
             params={
                 "sort": "username",
-                "cursor": f"1614985055_{username}_{key}",
+                "cursor": f"d1614985055_{username}_{key}",
             },
             headers=headers,
         )
@@ -490,7 +526,7 @@ async def test_invalid(
     # A well-formed cursor for a valid username is still accepted.
     r = await client.get(
         URL,
-        params={"sort": "username", "cursor": f"1614985055_bot-mobu_{key}"},
+        params={"sort": "username", "cursor": f"d1614985055_bot-mobu_{key}"},
         headers=headers,
     )
     assert r.status_code == 200
