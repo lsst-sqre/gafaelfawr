@@ -1,0 +1,23 @@
+{
+  "bypass": [],
+  "default": {
+    "api": {
+      "test": 10
+    },
+    "disk": {
+      "/shared": 1048576
+    },
+    "notebook": {
+      "cpu": 1,
+      "memory": 1,
+      "spawn": false
+    },
+    "tap": {
+      "qserv": {
+        "bytes_billed": 10000,
+        "concurrent": 1
+      }
+    }
+  },
+  "groups": {}
+}

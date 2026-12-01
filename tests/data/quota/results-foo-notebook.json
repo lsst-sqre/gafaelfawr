@@ -1,0 +1,22 @@
+{
+  "api": {
+    "datalinker": 1000,
+    "other": 2,
+    "test": 10
+  },
+  "disk": {
+    "/home": 42949672960,
+    "/shared": 1048576
+  },
+  "notebook": {
+    "cpu": 1,
+    "memory": 1,
+    "spawn": false
+  },
+  "tap": {
+    "qserv": {
+      "bytes_billed": 10000,
+      "concurrent": 1
+    }
+  }
+}

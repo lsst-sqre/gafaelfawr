@@ -62,7 +62,7 @@ async def test_no_spawn(
 @pytest.mark.parametrize("config", ["github-quota"], indirect=True)
 @pytest.mark.asyncio
 async def test_rate_limit_override(
-    *, config: Config, client: AsyncClient, factory: Factory
+    *, data: Data, config: Config, client: AsyncClient, factory: Factory
 ) -> None:
     assert config.quota
     token_data = await create_session_token(
@@ -70,16 +70,10 @@ async def test_rate_limit_override(
         group_names=["foo"],
         scopes={"admin:token", "read:all"},
     )
-    assert token_data.groups
-    default_quota = config.quota.calculate_quota({"foo"})
-    assert default_quota
     headers = {"Authorization": f"bearer {token_data.token}"}
 
-    overrides: dict[str, Any] = {
-        "bypass": [],
-        "default": {"api": {"test": 10}, "disk": {"/shared": 1024 * 1024}},
-        "groups": {},
-    }
+    overrides = data.read_json("quota/overrides-test")
+    test_quota = overrides["default"]["api"]["test"]
     r = await client.put(
         "/auth/api/v1/quota-overrides", json=overrides, headers=headers
     )
@@ -90,64 +84,37 @@ async def test_rate_limit_override(
         headers=headers,
     )
     assert r.status_code == 200
-    assert r.headers["X-RateLimit-Limit"] == "10"
-    assert r.headers["X-RateLimit-Remaining"] == "9"
+    assert r.headers["X-RateLimit-Limit"] == str(test_quota)
+    assert r.headers["X-RateLimit-Remaining"] == str(test_quota - 1)
 
     r = await client.get("/auth/api/v1/user-info", headers=headers)
-    expected_user_info: dict[str, Any] = {
-        "username": token_data.username,
-        "name": token_data.name,
-        "email": token_data.email,
-        "uid": token_data.uid,
-        "gid": token_data.gid,
-        "groups": [
-            g.model_dump(mode="json")
-            for g in sorted(token_data.groups, key=lambda g: g.name)
-        ],
-        "quota": {
-            "api": {"datalinker": 1000, "test": 10, "other": 2},
-            "disk": {"/home": 40 * 1024 * 1024 * 1024, "/shared": 1024 * 1024},
-            "notebook": {"cpu": 8.0, "memory": 8.0},
-            "tap": {
-                "qserv": {"bytes_billed": 30000, "concurrent": 15},
-                "sso": {"concurrent": 5},
-            },
-        },
-    }
-    assert r.json() == expected_user_info
+    assert r.status_code == 200
+    data.assert_json_matches(r.json()["quota"], "quota/results-foo-test")
 
-    overrides["default"]["notebook"] = {"cpu": 1, "memory": 1, "spawn": False}
-    overrides["default"]["tap"] = {
-        "qserv": {"bytes_billed": 10000, "concurrent": 1}
-    }
+    overrides = data.read_json("quota/overrides-notebook")
     r = await client.put(
         "/auth/api/v1/quota-overrides", json=overrides, headers=headers
     )
     assert r.status_code == 200
-    expected_user_info["quota"]["notebook"] = overrides["default"]["notebook"]
-    expected_user_info["quota"]["tap"]["qserv"]["bytes_billed"] = 10000
-    expected_user_info["quota"]["tap"]["qserv"]["concurrent"] = 1
-    del expected_user_info["quota"]["tap"]["sso"]
     r = await client.get("/auth/api/v1/user-info", headers=headers)
-    assert r.json() == expected_user_info
+    assert r.status_code == 200
+    data.assert_json_matches(r.json()["quota"], "quota/results-foo-notebook")
 
     overrides["bypass"] = ["foo"]
     r = await client.put(
         "/auth/api/v1/quota-overrides", json=overrides, headers=headers
     )
     assert r.status_code == 200
-    del expected_user_info["quota"]
     r = await client.get("/auth/api/v1/user-info", headers=headers)
-    assert r.json() == expected_user_info
+    assert r.status_code == 200
+    assert "quota" not in r.json()
 
     # Return to normal behavior by deleting the overrides.
     r = await client.delete("/auth/api/v1/quota-overrides", headers=headers)
     assert r.status_code == 204
-    expected_user_info["quota"] = default_quota.model_dump(
-        mode="json", exclude_defaults=True
-    )
     r = await client.get("/auth/api/v1/user-info", headers=headers)
-    assert r.json() == expected_user_info
+    assert r.status_code == 200
+    data.assert_json_matches(r.json()["quota"], "quota/results-foo")
 
 
 @pytest.mark.asyncio
