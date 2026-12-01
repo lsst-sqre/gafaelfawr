@@ -29,6 +29,9 @@ quota:
       cpu: 8
       memory: 4.0
     tap:
+      ppdb:
+        bytesBilled: 50000
+        concurrent: 10
       qserv:
         bytesBilled: 10000
         concurrent: 10

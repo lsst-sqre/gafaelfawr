@@ -503,10 +503,13 @@ class UserInfoService:
         else:
             quota.api.update(override_quota.api)
             quota.disk.update(override_quota.disk)
+            for tap, override in override_quota.tap.items():
+                if tap in quota.tap:
+                    quota.tap[tap] = quota.tap[tap].override(override)
+                else:
+                    quota.tap[tap] = override
             if override_quota.notebook:
                 quota.notebook = override_quota.notebook
-            if override_quota.tap:
-                quota.tap = override_quota.tap
             return quota
 
     def _check_authorization(

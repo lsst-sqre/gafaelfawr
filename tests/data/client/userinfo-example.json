@@ -23,6 +23,10 @@
       "spawn": true
     },
     "tap": {
+      "ppdb": {
+        "bytes_billed": 50000,
+        "concurrent": 10
+      },
       "qserv": {
         "bytes_billed": 30000,
         "concurrent": 15

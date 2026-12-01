@@ -131,6 +131,10 @@ For example, suppose the default quota configuration is:
        notebook:
          cpu: 8
          memory: 4
+     tap:
+       qserv:
+         bytesBilled: 10000
+         concurrent: 10
    groups:
      users:
        api:
@@ -146,6 +150,11 @@ and the override configuration is:
        "users": {
          "api": {
            "datalinker": 70
+         },
+         "tap": {
+           "qserv": {
+             "concurrent": 5
+           }
          }
        }
      }
@@ -153,10 +162,12 @@ and the override configuration is:
 
 If the user is a member of the ``users`` group, their ``datalinker`` quota will be 70 (ignoring both the default and the group quota).
 Their ``sia`` quota will be 30, applying the normal rules, since the override doesn't say anything about ``sia`` quota.
-Similarly, their notebook quota will be 8 CPUs and 4GB of memory.
+Their TAP quota for the ``qserv`` TAP service will be limited to 5 concurrent connections.
+The bytes billed quota will remain 10,000, since it is not overridden.
+Their notebook quota will remain at 8 CPUs and 4GB of memory since it is not overridden.
 Notice that the override quota is not added to the default quota even though it is in an additive group section.
 
-If the user is not in the ``users`` group, their ``datalinker`` quota will be 50 (the output of the normal quota rules).
+If the user is not in the ``users`` group, their ``datalinker`` quota will be 50 (the output of the normal quota rules), and similarly their ``qserv`` TAP quota will be unchanged.
 
 Setting overrides
 -----------------
