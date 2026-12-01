@@ -56,6 +56,10 @@ class TapQuota(BaseModel):
         None, title="Bytes billed", examples=[10737418240]
     )
 
+    bytes_processed: int | None = Field(
+        None, title="Bytes processed", examples=[107374182400]
+    )
+
     def add(self, other: Self | None) -> Self:
         """Add an additional TAP quota to this one."""
         if not other:
@@ -66,9 +70,16 @@ class TapQuota(BaseModel):
             bytes_billed = self.bytes_billed
         else:
             bytes_billed = self.bytes_billed + other.bytes_billed
+        if self.bytes_processed is None:
+            bytes_processed = other.bytes_processed
+        elif other.bytes_processed is None:
+            bytes_processed = self.bytes_processed
+        else:
+            bytes_processed = self.bytes_processed + other.bytes_processed
         return type(self)(
             concurrent=self.concurrent + other.concurrent,
             bytes_billed=bytes_billed,
+            bytes_processed=bytes_processed,
         )
 
     def override(self, other: Self) -> Self:
@@ -76,8 +87,13 @@ class TapQuota(BaseModel):
         bytes_billed = self.bytes_billed
         if other.bytes_billed is not None:
             bytes_billed = other.bytes_billed
+        bytes_processed = self.bytes_processed
+        if other.bytes_processed is not None:
+            bytes_processed = other.bytes_processed
         return type(self)(
-            concurrent=other.concurrent, bytes_billed=bytes_billed
+            concurrent=other.concurrent,
+            bytes_billed=bytes_billed,
+            bytes_processed=bytes_processed,
         )
 
 

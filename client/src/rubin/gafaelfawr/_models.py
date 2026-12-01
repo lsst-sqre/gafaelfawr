@@ -72,6 +72,11 @@ class GafaelfawrTapQuota(BaseModel):
 
     bytes_billed: Annotated[int | None, Field(title="Bytes billed")] = None
 
+    bytes_processed: Annotated[
+        int | None,
+        Field(title="Bytes processed"),
+    ] = None
+
     concurrent: Annotated[int, Field(title="Concurrent queries")]
 
     def to_logging_context(self) -> dict[str, Any]:
@@ -79,6 +84,8 @@ class GafaelfawrTapQuota(BaseModel):
         result = {}
         if self.bytes_billed:
             result["bytes_billed"] = self.bytes_billed
+        if self.bytes_processed:
+            result["bytes_processed"] = self.bytes_processed
         result["concurrent"] = self.concurrent
         return result
 

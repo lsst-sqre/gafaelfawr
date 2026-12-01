@@ -25,14 +25,17 @@
     "tap": {
       "ppdb": {
         "bytes_billed": 50000,
+        "bytes_processed": 100000,
         "concurrent": 10
       },
       "qserv": {
         "bytes_billed": 30000,
+        "bytes_processed": null,
         "concurrent": 15
       },
       "sso": {
         "bytes_billed": null,
+        "bytes_processed": null,
         "concurrent": 5
       }
     }
