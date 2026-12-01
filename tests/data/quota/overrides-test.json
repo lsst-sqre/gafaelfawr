@@ -1,0 +1,12 @@
+{
+  "bypass": [],
+  "default": {
+    "api": {
+      "test": 10
+    },
+    "disk": {
+      "/shared": 1048576
+    }
+  },
+  "groups": {}
+}
