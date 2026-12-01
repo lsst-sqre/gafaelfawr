@@ -3,6 +3,12 @@
     "foo": {
       "api": {
         "test": 10
+      },
+      "tap": {
+        "ppdb": {
+          "bytes_processed": "50000",
+          "concurrent": 8
+        }
       }
     }
   }

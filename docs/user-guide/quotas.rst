@@ -70,8 +70,14 @@ The TAP quota is represented as a mapping of TAP service names to quota restrict
 There are two possible restrictions:
 
 ``bytes_billed``
-    The number of billed bytes the user can scan in a 24-hour period.
+    The number of billed bytes the user can consume in a 24-hour period.
     If this is exceeded, subsequent TAP queries to this service will be rejected until the end of the 24-hour period.
+    This quota may not be implemented by all TAP services.
+
+``bytes_processed``
+    The number of bytes the user is allowed to scan in a 24-hour period.
+    If this is exceeded, subsequent TAP queries to this service will be rejected until the end of the 24-hour period.
+    This quota may not be implemented by all TAP services.
 
 ``concurrent``
     The number of concurrent queries a user is permitted to make to that TAP service.

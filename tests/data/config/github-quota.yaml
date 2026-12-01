@@ -31,6 +31,7 @@ quota:
     tap:
       ppdb:
         bytesBilled: 50000
+        bytesProcessed: 100000
         concurrent: 10
       qserv:
         bytesBilled: 10000

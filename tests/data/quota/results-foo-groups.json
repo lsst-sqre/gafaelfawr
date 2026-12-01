@@ -14,7 +14,8 @@
   "tap": {
     "ppdb": {
       "bytes_billed": 50000,
-      "concurrent": 10
+      "bytes_processed": 50000,
+      "concurrent": 8
     },
     "qserv": {
       "bytes_billed": 30000,
