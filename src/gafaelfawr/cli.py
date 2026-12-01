@@ -81,17 +81,12 @@ async def audit(*, fix: bool, config_path: Path | None) -> None:
         raise click.ClickException("Database schema is not current")
     logger.debug("Starting audit")
     async with Factory.standalone(config, engine) as factory:
-        slack = factory.create_slack_client()
-        if not slack:
-            msg = "Slack alerting required for audit but not configured"
-            raise click.UsageError(msg)
         token_service = factory.create_token_service()
         alerts = await token_service.audit(fix=fix)
-        if alerts:
-            message = (
-                "Gafaelfawr data inconsistencies found:\n• "
-                + "\n• ".join(alerts)
-            )
+        slack = factory.create_slack_client()
+        if alerts and slack:
+            message = "Gafaelfawr data inconsistencies found:\n"
+            message += "• " + "\n• ".join(alerts)
             await slack.post(SlackMessage(message=message))
     await engine.dispose()
     logger.debug("Finished audit")
