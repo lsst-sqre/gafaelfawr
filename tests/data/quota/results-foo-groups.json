@@ -1,0 +1,27 @@
+{
+  "api": {
+    "datalinker": 1000,
+    "other": 2,
+    "test": 10
+  },
+  "disk": {
+    "/home": 42949672960
+  },
+  "notebook": {
+    "cpu": 8.0,
+    "memory": 8.0
+  },
+  "tap": {
+    "ppdb": {
+      "bytes_billed": 50000,
+      "concurrent": 10
+    },
+    "qserv": {
+      "bytes_billed": 30000,
+      "concurrent": 15
+    },
+    "sso": {
+      "concurrent": 5
+    }
+  }
+}

@@ -61,7 +61,7 @@ async def test_no_spawn(
 
 @pytest.mark.parametrize("config", ["github-quota"], indirect=True)
 @pytest.mark.asyncio
-async def test_rate_limit_override(
+async def test_override(
     *, data: Data, config: Config, client: AsyncClient, factory: Factory
 ) -> None:
     assert config.quota
@@ -118,7 +118,7 @@ async def test_rate_limit_override(
 
 
 @pytest.mark.asyncio
-async def test_rate_limit_override_only(
+async def test_override_only(
     client: AsyncClient, factory: Factory, config: Config
 ) -> None:
     """Check behavior when there is an override and no base quota."""
@@ -198,8 +198,8 @@ async def test_rate_limit_override_only(
 
 @pytest.mark.parametrize("config", ["github-quota"], indirect=True)
 @pytest.mark.asyncio
-async def test_rate_limit_override_groups(
-    config: Config, client: AsyncClient, factory: Factory
+async def test_override_groups(
+    *, data: Data, config: Config, client: AsyncClient, factory: Factory
 ) -> None:
     assert config.quota
     token_data = await create_session_token(
@@ -210,9 +210,11 @@ async def test_rate_limit_override_groups(
     assert token_data.groups
     headers = {"Authorization": f"bearer {token_data.token}"}
 
+    overrides = data.read_json("quota/overrides-groups")
+    test_override = overrides["groups"]["foo"]["api"]["test"]
     r = await client.put(
         "/auth/api/v1/quota-overrides",
-        json={"groups": {"foo": {"api": {"test": 10}}}},
+        json=overrides,
         headers=headers,
     )
     assert r.status_code == 200
@@ -223,8 +225,8 @@ async def test_rate_limit_override_groups(
         headers=headers,
     )
     assert r.status_code == 200
-    assert r.headers["X-RateLimit-Limit"] == "10"
-    assert r.headers["X-RateLimit-Remaining"] == "9"
+    assert r.headers["X-RateLimit-Limit"] == str(test_override)
+    assert r.headers["X-RateLimit-Remaining"] == str(test_override - 1)
 
     r = await client.get(
         "/ingress/auth",
@@ -236,27 +238,8 @@ async def test_rate_limit_override_groups(
     assert r.headers["X-RateLimit-Remaining"] == "1"
 
     r = await client.get("/auth/api/v1/user-info", headers=headers)
-    expected_user_info = {
-        "username": token_data.username,
-        "name": token_data.name,
-        "email": token_data.email,
-        "uid": token_data.uid,
-        "gid": token_data.gid,
-        "groups": [
-            g.model_dump(mode="json")
-            for g in sorted(token_data.groups, key=lambda g: g.name)
-        ],
-        "quota": {
-            "api": {"datalinker": 1000, "other": 2, "test": 10},
-            "disk": {"/home": 40 * 1024 * 1024 * 1024},
-            "notebook": {"cpu": 8.0, "memory": 8.0},
-            "tap": {
-                "qserv": {"bytes_billed": 30000, "concurrent": 15},
-                "sso": {"concurrent": 5},
-            },
-        },
-    }
-    assert r.json() == expected_user_info
+    assert r.status_code == 200
+    data.assert_json_matches(r.json()["quota"], "quota/results-foo-groups")
 
 
 @pytest.mark.asyncio

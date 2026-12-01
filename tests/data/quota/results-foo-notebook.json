@@ -9,14 +9,21 @@
     "/shared": 1048576
   },
   "notebook": {
-    "cpu": 1,
-    "memory": 1,
+    "cpu": 1.0,
+    "memory": 1.0,
     "spawn": false
   },
   "tap": {
-    "qserv": {
+    "ppdb": {
       "bytes_billed": 10000,
+      "concurrent": 5
+    },
+    "qserv": {
+      "bytes_billed": 30000,
       "concurrent": 1
+    },
+    "sso": {
+      "concurrent": 5
     }
   }
 }

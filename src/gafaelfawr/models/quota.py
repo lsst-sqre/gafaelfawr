@@ -71,6 +71,15 @@ class TapQuota(BaseModel):
             bytes_billed=bytes_billed,
         )
 
+    def override(self, other: Self) -> Self:
+        """Override another TAP quota with this one."""
+        bytes_billed = self.bytes_billed
+        if other.bytes_billed is not None:
+            bytes_billed = other.bytes_billed
+        return type(self)(
+            concurrent=other.concurrent, bytes_billed=bytes_billed
+        )
+
 
 class Quota(BaseModel):
     """Quota information for a user."""
