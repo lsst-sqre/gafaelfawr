@@ -10,6 +10,24 @@ Gafaelfawr does not support direct upgrades from versions older than 10.0.0. Whe
 
 <!-- scriv-insert-here -->
 
+<a id='changelog-16.2.0'></a>
+## 16.2.0 (2026-12-02)
+
+Upgrading to this version requires a [database schema migration](https://phalanx.lsst.io/applications/gafaelfawr/manage-schema.html).
+
+### New features
+
+- Add support for GitHub Actions authentication via token exchange. If enabled, a registered GitHub Actions project may perform an RFC 8693 OAuth 2.0 token exchange to obtain a short-lived Gafaelfawr token with pre-configured scopes from the ID token issued by GitHub, allowing GitHub Actions to authenticate to Gafaelfawr-protected services without any persistent secrets.
+- Add new APIs to register and manage GitHub Actions projects for this token exchange facility.
+- Add new APIs to create GitHub Actions project templates, which allow delegation of registration of new projects to a less-privileged user with tight restrictions on the projects that may be registered. This registration path uses the new reserved `admin:github-oidc-provision` scope.
+- Add new `bytes_processed` TAP quota field and corresponding `bytesProcessed` quota configuration field. This is a more useful BigQuery field on which to apply quotas. The `bytes_billed` quota will likely be removed in a future Gafaelfawr release.
+
+### Bug fixes
+
+- Fix detection of an initialized but out-of-date database schema. Previously, the check selected every column of the token table, so a database whose token table lacked a column added in a later schema version was reported as uninitialized rather than as needing a migration.
+- When a quota override specifies TAP quotas, merge that override with the user's base TAP quotas instead of replacing them entirely. This fixes a bug where overriding one TAP quota removed the other TAP quotas.
+- Allow `gafaelfawr audit` to run when Slack alerting is not enabled. The results will only be reported via log messages. This is run unconditionally by the Gafaelfawr chart and the `--fix` flag is needed to correct some issues, so it needs to run in any supported configuration.
+
 <a id='changelog-16.1.0'></a>
 ## 16.1.0 (2026-10-22)
 
