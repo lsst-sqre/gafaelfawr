@@ -15,7 +15,7 @@ Gafaelfawr does not support direct upgrades from versions older than 10.0.0. Whe
 
 ### Backwards-incompatible changes
 
-- Use HTTPX2 instead of HTTPX in the Gafaelfawr client. Callers that pass in an existing client must now pass in an HTTPX2 client, and tests that mock out the Gafaelfawr results must now use pytest-httpx2 and its `httpx2_mock` fixture instead of using the `respx_mock` fixture directly.
+- Use HTTPX2 instead of HTTPX in the Gafaelfawr client. Callers that pass in an existing client must now pass in an HTTPX2 client, and tests that mock out the Gafaelfawr results must now use pytest-httpx2 and its `httpx2_mock` fixture instead of using the `respx_mock` fixture directly. See the [testing documentation](https://gafaelfawr.lsst.io/user-guide/mock.html) for more details.
 
 <a id='changelog-16.2.0'></a>
 ## 16.2.0 (2026-12-02)

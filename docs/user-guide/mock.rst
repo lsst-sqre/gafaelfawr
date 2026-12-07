@@ -12,7 +12,7 @@ It simulates the subset of the Gafaelfawr API used by the Gafaelfawr client.
 Creating the mock in a test fixture
 ===================================
 
-`MockGafaelfawr` requires RESPX_ in addition to :py:mod:`rubin.gafaelfawr`.
+`MockGafaelfawr` requires pytest-httpx2_ and RESPX_ in addition to :py:mod:`rubin.gafaelfawr`.
 Add ``pytest-httpx2`` and ``respx`` to your project's development dependencies.
 
 Then, add a fixture (usually to :file:`tests/conftest.py`) that calls `register_mock_gafaelfawr` and returns the `MockGafaelfawr` object.
