@@ -136,19 +136,21 @@ jobs:
         env:
           OOK_TOKEN: ${{ secrets.OOK_TOKEN }}
 
-      # Upload to Docverse. Fork and dependabot pull requests can't read the
-      # DOCVERSE_TOKEN secret, which is why the condition below excludes them.
+      # Upload to Docverse. Fork pull requests don't get the GitHub OIDC token
+      # that the upload authenticates with, which is why the condition below
+      # excludes them.
       - name: Upload to Docverse
-        uses: lsst-sqre/docverse-upload@v1
+        uses: lsst-sqre/docverse-upload@v2
         with:
           org: rubin
           project: gafaelfawr
           dir: "docs/_build/html"
-          token: ${{ secrets.DOCVERSE_TOKEN }}
           github-token: ${{ github.token }}
           comment-on-pr: "true"
         if: >
           (github.event_name == 'push' && github.ref_name == 'main')
+          || (github.event_name == 'release'
+              && github.event.action == 'published')
           || (github.event_name == 'workflow_dispatch')
           || (github.event_name == 'pull_request'
               && startsWith(github.head_ref, 'tickets/')
