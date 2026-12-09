@@ -149,6 +149,8 @@ jobs:
           comment-on-pr: "true"
         if: >
           (github.event_name == 'push' && github.ref_name == 'main')
+          || (github.event_name == 'release'
+              && github.event.action == 'published')
           || (github.event_name == 'workflow_dispatch')
           || (github.event_name == 'pull_request'
               && startsWith(github.head_ref, 'tickets/')
