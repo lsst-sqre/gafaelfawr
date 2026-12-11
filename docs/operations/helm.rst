@@ -602,6 +602,10 @@ If a service name has no corresponding quota setting, access to that service wil
 
 The ``disk`` key should contain a mapping of mount points to bytes of quota in that file system.
 
+The ``download`` key, if present, should contain keys for whatever download quotas should be set.
+Currently, only ``datalink`` is supported.
+The value is the daily total size permitted in bytes.
+
 The ``notebook`` key should contain ``cpu`` and ``memory`` keys specifying the default CPU and memory limits.
 The memory limit is given in a floating point number of GiB.
 

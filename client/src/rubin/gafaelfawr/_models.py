@@ -14,6 +14,7 @@ from pydantic import BaseModel, Field
 
 __all__ = [
     "AdminTokenRequest",
+    "GafaelfawrDownloadQuota",
     "GafaelfawrGroup",
     "GafaelfawrGroups",
     "GafaelfawrNotebookQuota",
@@ -40,6 +41,27 @@ class GafaelfawrGroups(BaseModel):
     user: list[GafaelfawrGroup] = Field([], title="User-managed groups")
 
     system: list[GafaelfawrGroup] = Field([], title="System groups")
+
+
+class GafaelfawrDownloadQuota(BaseModel):
+    """Download quotas for users."""
+
+    datalink: Annotated[
+        int | None,
+        Field(
+            title="DataLink bytes",
+            description=(
+                "Quota on the total size of images offered via DataLink"
+            ),
+        ),
+    ]
+
+    def to_logging_context(self) -> dict[str, Any]:
+        """Convert to variables for a structlog logging context."""
+        result = {}
+        if self.datalink:
+            result["datalink"] = self.datalink
+        return result
 
 
 class GafaelfawrNotebookQuota(BaseModel):
@@ -110,6 +132,10 @@ class GafaelfawrQuota(BaseModel):
             ),
         ),
     ] = {}
+
+    download: Annotated[
+        GafaelfawrDownloadQuota | None, Field(title="Download quotas")
+    ] = None
 
     notebook: Annotated[
         GafaelfawrNotebookQuota | None, Field(title="Notebook Aspect quotas")

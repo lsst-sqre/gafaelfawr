@@ -6,11 +6,49 @@ from pydantic import AliasGenerator, BaseModel, ConfigDict, Field
 from pydantic.alias_generators import to_camel
 
 __all__ = [
+    "DownloadQuota",
     "NotebookQuota",
     "Quota",
     "QuotaConfig",
     "TapQuota",
 ]
+
+
+class DownloadQuota(BaseModel):
+    """Download quotas for users."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    datalink: int | None = Field(
+        None,
+        title="DataLink bytes",
+        description=(
+            "Quota on the total size of images offered via DataLink. This"
+            " restriction is applied before returning the signed URLs and"
+            " assuming the user has downloaded in full every signed URL"
+            " previously returned."
+        ),
+    )
+
+    def add(self, other: Self | None) -> Self:
+        """Add an additional download quota to this one."""
+        if not other:
+            return self
+        datalink = self.datalink or other.datalink
+        if self.datalink and other.datalink:
+            datalink = self.datalink + other.datalink
+        else:
+            datalink = self.datalink or other.datalink
+        return type(self)(datalink=datalink)
+
+    def override(self, other: Self | None) -> Self:
+        """Override another download quota with this one."""
+        if not other:
+            return self
+        datalink = self.datalink
+        if other.datalink is not None:
+            datalink = other.datalink
+        return type(self)(datalink=datalink)
 
 
 class NotebookQuota(BaseModel):
@@ -127,6 +165,8 @@ class Quota(BaseModel):
         examples=[{"/home": 32212254720}],
     )
 
+    download: DownloadQuota | None = Field(None, title="Download quotas")
+
     notebook: NotebookQuota | None = Field(
         None, title="Notebook Aspect quotas"
     )
@@ -140,9 +180,39 @@ class Quota(BaseModel):
         return (
             not self.api
             and not self.disk
+            and not self.download
             and not self.notebook
             and not self.tap
         )
+
+    def override(self, override: Quota) -> Self:
+        """Construct a new quota with an override applied.
+
+        Parameters
+        ----------
+        override
+            Quota override information.
+
+        Returns
+        -------
+        Quota
+            Quota information with overrides applied.
+        """
+        quota = self.model_copy(deep=True)
+        quota.api.update(override.api)
+        quota.disk.update(override.disk)
+        if quota.download:
+            quota.download = quota.download.override(override.download)
+        else:
+            quota.download = override.download
+        for tap, tap_override in override.tap.items():
+            if tap in quota.tap:
+                quota.tap[tap] = quota.tap[tap].override(tap_override)
+            else:
+                quota.tap[tap] = tap_override
+        if override.notebook:
+            quota.notebook = override.notebook
+        return quota
 
 
 class QuotaConfig(BaseModel):
@@ -186,10 +256,12 @@ class QuotaConfig(BaseModel):
 
         # Start with the defaults.
         default = self.default
+        download = default.download.model_copy() if default.download else None
         notebook = default.notebook.model_copy() if default.notebook else None
         quota = Quota(
             api=dict(default.api),
             disk=dict(default.disk),
+            download=download,
             notebook=notebook,
             tap=dict(default.tap),
         )
@@ -214,6 +286,10 @@ class QuotaConfig(BaseModel):
         extra
             Additional quota allocated to a group.
         """
+        if base.download:
+            base.download = base.download.add(extra.download)
+        else:
+            base.download = extra.download
         if base.notebook:
             base.notebook = base.notebook.add(extra.notebook)
         else:
@@ -224,12 +300,6 @@ class QuotaConfig(BaseModel):
             else:
                 base.tap[service] = rule
         for mount, quota in extra.disk.items():
-            if mount in base.disk:
-                base.disk[mount] += quota
-            else:
-                base.disk[mount] = quota
+            base.disk[mount] = base.disk.get(mount, 0) + quota
         for service, quota in extra.api.items():
-            if service in base.api:
-                base.api[service] += quota
-            else:
-                base.api[service] = quota
+            base.api[service] = base.api.get(service, 0) + quota

@@ -25,6 +25,8 @@ quota:
       other: 2
     disk:
       "/home": 32212254720
+    download:
+      datalink: 107374182400
     notebook:
       cpu: 8
       memory: 4.0
@@ -47,6 +49,8 @@ quota:
         test: 1
       disk:
         "/home": 10737418240
+      download:
+        datalink: 107374182400
       notebook:
         cpu: 0.0
         memory: 4.0
