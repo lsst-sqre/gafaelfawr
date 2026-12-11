@@ -19,6 +19,7 @@ github:
   clientId: "some-github-client-id"
 githubTokenExchange:
   enabled: true
+  audience: "https://example.com"
   maxLifetime: "30m"
 metrics:
   enabled: false
