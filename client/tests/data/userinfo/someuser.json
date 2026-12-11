@@ -6,6 +6,9 @@
   "gid": 1045,
   "groups": [{"id": 1222, "name": "foo"}],
   "quota": {
+    "download": {
+      "datalink": 107374182400
+    },
     "tap": {
       "ssotap": {
         "bytes_billed": 10000,

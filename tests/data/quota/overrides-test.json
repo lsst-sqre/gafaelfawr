@@ -4,6 +4,9 @@
     "api": {
       "test": 10
     },
+    "download": {
+      "datalink": 5368709120
+    },
     "disk": {
       "/shared": 1048576
     }

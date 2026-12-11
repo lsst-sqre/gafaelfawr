@@ -17,6 +17,9 @@
     "disk": {
       "/home": 42949672960
     },
+    "download": {
+      "datalink": 214748364800
+    },
     "notebook": {
       "cpu": 8.0,
       "memory": 8.0,

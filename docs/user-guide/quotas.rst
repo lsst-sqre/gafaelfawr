@@ -51,6 +51,20 @@ This quota is only calculated by Gafaelfawr, not imposed, and often the quotas s
 Often, the disk quota information will be set manually in the Gafaelfawr configuration (see :ref:`helm-quota`) to document quotas managed externally.
 This allows retrieved of disk quotas via the same API as other quotas by user interfaces that want to display user quotas.
 
+Download quotas
+---------------
+
+Download quotas specify byte limits on daily user downloads.
+
+Currently, there is only one download quota:
+
+``datalink``
+    Specifies a maximum daily quota in bytes for the size of images for which the IVOA DataLink service has returned a signed URL.
+    Quota enforcement assumes that the uesr downloads in full every image for which they have a signed URL.
+
+Download quotas are only calculated by Gafaelfawr, not tracked.
+Normally, they are enforced by the download service (see :dmtn:`353`).
+
 Notebook quotas
 ---------------
 

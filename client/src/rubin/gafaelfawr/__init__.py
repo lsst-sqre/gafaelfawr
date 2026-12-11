@@ -22,6 +22,7 @@ from ._mock import (
     register_mock_gafaelfawr,
 )
 from ._models import (
+    GafaelfawrDownloadQuota,
     GafaelfawrGroup,
     GafaelfawrGroups,
     GafaelfawrNotebookQuota,
@@ -35,6 +36,7 @@ __all__ = [
     "GafaelfawrClient",
     "GafaelfawrDependency",
     "GafaelfawrDiscoveryError",
+    "GafaelfawrDownloadQuota",
     "GafaelfawrError",
     "GafaelfawrGroup",
     "GafaelfawrGroups",

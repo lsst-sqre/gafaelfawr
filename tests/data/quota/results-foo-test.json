@@ -8,6 +8,9 @@
     "/home": 42949672960,
     "/shared": 1048576
   },
+  "download": {
+    "datalink": 5368709120
+  },
   "notebook": {
     "cpu": 8.0,
     "memory": 8.0
