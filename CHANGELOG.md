@@ -10,6 +10,13 @@ Gafaelfawr does not support direct upgrades from versions older than 10.0.0. Whe
 
 <!-- scriv-insert-here -->
 
+<a id='changelog-17.1.0'></a>
+## 17.1.0 (2026-12-11)
+
+### New features
+
+- Add new download quota with, at present, one element, datalink, which specifies a daily quota in bytes for the total size of images returned by DataLink requests.
+
 <a id='changelog-17.0.0'></a>
 ## 17.0.0 (2026-12-07)
 
