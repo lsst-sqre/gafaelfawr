@@ -27,7 +27,7 @@ dependencies = [
     "pydantic>=2.10,<3",
     "pydantic-settings>=2.6,<3",
     "rubin-repertoire>=4,<5",
-    "safir>=16,<17",
+    "safir>=16,<18",
     "structlog>24",
 ]
 dynamic = ["version"]
