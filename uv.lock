@@ -962,7 +962,7 @@ dependencies = [
     { name = "pyyaml" },
     { name = "redis" },
     { name = "safir", extra = ["db", "kafka", "kubernetes"] },
-    { name = "sentry-sdk", extra = ["fastapi"] },
+    { name = "sentry-sdk" },
     { name = "sqlalchemy" },
     { name = "starlette" },
     { name = "structlog" },
@@ -1031,8 +1031,8 @@ requires-dist = [
     { name = "python-multipart" },
     { name = "pyyaml" },
     { name = "redis", specifier = ">=4.2.0" },
-    { name = "safir", extras = ["db", "kafka", "kubernetes"], specifier = ">=16" },
-    { name = "sentry-sdk", extras = ["fastapi"] },
+    { name = "safir", extras = ["db", "kafka", "kubernetes"], git = "https://github.com/lsst-sqre/safir?branch=tickets%2FDM-57358" },
+    { name = "sentry-sdk", specifier = ">=3.1,<4" },
     { name = "sqlalchemy", specifier = ">=2" },
     { name = "starlette", specifier = ">=1.0.1" },
     { name = "structlog" },
@@ -2783,7 +2783,7 @@ requires-dist = [
     { name = "pydantic", specifier = ">=2.10,<3" },
     { name = "pydantic-settings", specifier = ">=2.6,<3" },
     { name = "rubin-repertoire", specifier = ">=4,<5" },
-    { name = "safir", specifier = ">=16,<17" },
+    { name = "safir", specifier = ">=16,<18" },
     { name = "structlog", specifier = ">24" },
 ]
 
@@ -2853,8 +2853,8 @@ wheels = [
 
 [[package]]
 name = "safir"
-version = "16.0.0"
-source = { registry = "https://pypi.org/simple" }
+version = "16.0.1.dev10+g8f3f92eed"
+source = { git = "https://github.com/lsst-sqre/safir?branch=tickets%2FDM-57358#8f3f92eedd9a55190e6a3fb7cd7817ccd5f5ef73" }
 dependencies = [
     { name = "click" },
     { name = "cryptography" },
@@ -2870,10 +2870,6 @@ dependencies = [
     { name = "sentry-sdk" },
     { name = "starlette" },
     { name = "structlog" },
-]
-sdist = { url = "https://files.pythonhosted.org/packages/25/df/9be1933ea6722570cd7fd268ce22d354d91fb89d73f9335eca7213bdbe82/safir-16.0.0.tar.gz", hash = "sha256:0680b4cd49b6f6859765a096df3943263f61a7f84af86e08327935d5243902aa", size = 668943, upload-time = "2026-12-07T20:21:33.629Z" }
-wheels = [
-    { url = "https://files.pythonhosted.org/packages/49/c5/7452b79de2824a091beaed479b712f0f0289ea9fdeff6bf434ac2f20cbcc/safir-16.0.0-py3-none-any.whl", hash = "sha256:bc67e6b2cde26ad6afdc2fa43f9584325669942dadf85e69ea893ec5e480cef1", size = 190015, upload-time = "2026-12-07T20:21:30.169Z" },
 ]
 
 [package.optional-dependencies]
@@ -2895,14 +2891,10 @@ kubernetes = [
 
 [[package]]
 name = "safir-logging"
-version = "16.0.0"
-source = { registry = "https://pypi.org/simple" }
+version = "16.0.1.dev10+g8f3f92eed"
+source = { git = "https://github.com/lsst-sqre/safir?subdirectory=safir-logging&branch=tickets%2FDM-57358#8f3f92eedd9a55190e6a3fb7cd7817ccd5f5ef73" }
 dependencies = [
     { name = "structlog" },
-]
-sdist = { url = "https://files.pythonhosted.org/packages/7b/7b/f3f2fd38521cd9fb4e60e0d1a88120e0c5d7773a7d87cc0aa61b6757a692/safir_logging-16.0.0.tar.gz", hash = "sha256:e3a7fff2539cc7df1153395b638fe3d203c6ddef89fa7fb806627ee2a6897f10", size = 8958, upload-time = "2026-12-07T20:21:35.164Z" }
-wheels = [
-    { url = "https://files.pythonhosted.org/packages/22/59/b103e9c79744468df03bebae4dac7cd2a20db1d54510ef1a1d6f711be855/safir_logging-16.0.0-py3-none-any.whl", hash = "sha256:1502bafc69b2acdf56c6616cc5c4c7c880e3a2d113f685bc487b3842bd9ecf8f", size = 10394, upload-time = "2026-12-07T20:21:32.18Z" },
 ]
 
 [[package]]
@@ -2924,20 +2916,15 @@ wheels = [
 
 [[package]]
 name = "sentry-sdk"
-version = "2.78.0"
+version = "3.1.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "certifi" },
     { name = "urllib3" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/e7/e1/9c0a6e8450d3ecd14f20685d777bef7b6b4a749b0b5bdfaa2320b03fb16e/sentry_sdk-2.78.0.tar.gz", hash = "sha256:225c677475350236a42a8ba4207b9635728ced91030fb3becfdc111dfbd1db97", size = 1098847, upload-time = "2026-12-09T11:09:30.051Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/0c/35/9e197be685a532adcb86a4cf7f791b2a590e072b9b65389429e5fdec9c47/sentry_sdk-3.1.0.tar.gz", hash = "sha256:f1c58b825e0399a75b79b624011ad68df74569c4da6b7095d938d5b04639668b", size = 901765, upload-time = "2026-12-10T09:07:44.605Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/d1/ce/2aab32c1f7ce3570b8ace5ae5656dc21060f55bffeaf5eba9b3d9427d777/sentry_sdk-2.78.0-py3-none-any.whl", hash = "sha256:721a5163207c012748aae4f6fd6a176f52ac4d7aab049d34847722ee339b2a37", size = 560877, upload-time = "2026-12-09T11:09:28.34Z" },
-]
-
-[package.optional-dependencies]
-fastapi = [
-    { name = "fastapi" },
+    { url = "https://files.pythonhosted.org/packages/73/e0/613112f430dbb739b3e467ce4211092402f7dcd46f2c656ef2bbcdf136cb/sentry_sdk-3.1.0-py3-none-any.whl", hash = "sha256:9fb72ef170a4f59c82e7f4ff01232beefc0160c1cd0eca713c4dac4e0d2a0687", size = 482897, upload-time = "2026-12-10T09:07:43.418Z" },
 ]
 
 [[package]]

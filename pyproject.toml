@@ -41,7 +41,7 @@ dependencies = [
     "pyyaml",
     "redis>=4.2.0",
     "safir[db,kafka,kubernetes]>=16",
-    "sentry-sdk[fastapi]",
+    "sentry-sdk>=3.1,<4",
     "sqlalchemy>=2",
     "starlette>=1.0.1",
     "structlog",
@@ -229,4 +229,5 @@ required-environments = [
 ]
 
 [tool.uv.sources]
+safir = { git = "https://github.com/lsst-sqre/safir", branch = "tickets/DM-57358" }
 rubin-gafaelfawr = { path = "client", editable = true }
