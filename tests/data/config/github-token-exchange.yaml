@@ -20,7 +20,7 @@ github:
   clientId: "some-github-client-id"
 githubTokenExchange:
   enabled: true
-  audience: null
+  audience: "https://example.com"
 metrics:
   enabled: false
   application: "gafaelfawr"

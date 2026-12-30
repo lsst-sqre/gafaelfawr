@@ -25,6 +25,7 @@ dependencies = [
     "bonsai>=1.5.0",
     "cachetools",
     "click>8.1.4",
+    "cloud-sql-python-connector[asyncpg]>=1",
     "cryptography",
     "fastapi>=0.100",
     "google-api-core",
@@ -224,8 +225,8 @@ skip_fragments = "_template.md.jinja"
 
 [tool.uv]
 required-environments = [
-    "sys_platform == 'manylinux' and platform_machine == 'x86_64'",
-    "sys_platform == 'manylinux' and platform_machine == 'aarch64'",
+    "sys_platform == 'linux' and platform_machine == 'x86_64'",
+    "sys_platform == 'linux' and platform_machine == 'aarch64'",
 ]
 
 [tool.uv.sources]
