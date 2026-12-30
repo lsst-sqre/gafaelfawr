@@ -6,8 +6,8 @@ resolution-markers = [
     "platform_python_implementation == 'PyPy'",
 ]
 required-markers = [
-    "platform_machine == 'x86_64' and sys_platform == 'manylinux'",
-    "platform_machine == 'aarch64' and sys_platform == 'manylinux'",
+    "platform_machine == 'x86_64' and sys_platform == 'linux'",
+    "platform_machine == 'aarch64' and sys_platform == 'linux'",
 ]
 
 [[package]]
